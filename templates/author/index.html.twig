@@ -1,0 +1,74 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Liste des Auteurs{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <h1 class="mb-4">Liste des Auteurs</h1>
+
+    {# Messages flash #}
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    {% endfor %}
+
+    {# Boutons d'action #}
+    <div class="mb-3">
+        <a href="{{ path('insert_author') }}" class="btn btn-primary">
+            Ajouter un auteur (Formulaire)
+        </a>
+        <a href="{{ path('ajout_statique') }}" class="btn btn-success">
+            Ajouter un auteur (Statique)
+        </a>
+        <a href="{{ path('author_cleanup') }}" 
+           class="btn btn-danger"
+           onclick="return confirm('Êtes-vous sûr de vouloir supprimer tous les auteurs sans livres ? Cette action est irréversible.')">
+            Nettoyer les auteurs sans livres
+        </a>
+
+        <a href="{{ path('search_by_nb_books') }}" class="btn btn-info">
+            <i class="fas fa-search"></i> Recherche par nombre de livres
+        </a>
+
+        <a href="{{ path('authors_sorted_by_email') }}" class="btn btn-info">
+            <i class="fas fa-sort-alpha-down"></i> Trier par email
+        </a>
+    </div>
+    
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Nombre de livre</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for author in authors %}
+            <tr>
+                <td>{{ author.id }}</td>
+                <td>{{ author.username }}</td>
+                <td>{{ author.email }}</td>
+                <td>{{ author.nbBooks}}</td>
+                <td>
+                    <a href="{{ path('edit_author', {'id': author.id}) }}">Edit</a>
+                    <a href="{{ path('delete_author', {'id': author.id}) }}"
+                        onclick="return confirm('Êtes-vous sûr de vouloir supprimer cet auteur ?')">
+                        Delete
+                    </a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4" class="text-center">Aucun auteur trouvé</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

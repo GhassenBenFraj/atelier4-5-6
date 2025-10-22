@@ -1,0 +1,197 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tous les Livres{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <h1 class="mb-4">Liste de Tous les Livres</h1>
+
+    {# Flash messages #}
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    {% endfor %}
+
+    {# Zone de recherche par référence #}
+    <div class="card mb-4">
+        <div class="card-header bg-light">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-search"></i> Recherche par Référence
+            </h5>
+        </div>
+        <div class="card-body">
+            {{ form_start(searchForm, {'attr': {'novalidate': 'novalidate', 'class': 'search-form'}}) }}
+                <div class="row align-items-end">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            {{ form_label(searchForm.ref) }}
+                            {{ form_widget(searchForm.ref) }}
+                            <div class="text-danger">{{ form_errors(searchForm.ref) }}</div>
+                            <small class="form-text text-muted">
+                                Recherche partielle - utilisez % comme joker
+                            </small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            {{ form_widget(searchForm.search, {'attr': {'class': 'w-100'}}) }}
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            {% if searchPerformed %}
+                                <a href="{{ path('insert_book') }}" class="btn btn-secondary w-100">
+                                    <i class="fas fa-times"></i> Voir tous les livres
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {{ form_end(searchForm) }}
+        </div>
+    </div>
+
+    {# Boutons d'action #}
+    <div class="mb-3">
+        <a href="{{ path('insert_book') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Ajouter un livre
+        </a>
+        <a href="{{ path('get_published_books') }}" class="btn btn-info">
+            <i class="fas fa-eye"></i> Voir les livres publiés
+        </a>
+        <a href="{{ path('romance_stats') }}" class="btn btn-warning">
+            <i class="fas fa-chart-bar"></i> Stats Romance
+        </a>
+        <a href="{{ path('books_by_date_range') }}" class="btn btn-success">
+            <i class="fas fa-calendar-alt"></i> Livres 2014-2018
+        </a>
+
+        <a href="{{ path('books_sorted_by_author') }}" class="btn btn-secondary">
+            <i class="fas fa-sort-alpha-down"></i> Trier par auteur
+        </a>
+
+        <a href="{{ path('books_at_least_ten_authors_before_2023') }}" class="btn btn-danger">
+            <i class="fas fa-star"></i> Auteurs populaires avant 2023
+        </a>
+
+        <a href="{{ path('book_update_categories') }}" 
+        class="btn btn-warning"
+        onclick="return confirm('Êtes-vous sûr de vouloir modifier tous les livres de catégorie \"Science-Fiction\" en \"Romance\" ? Cette action est irréversible.')">
+            <i class="fas fa-sync-alt"></i> Modifier catégories
+        </a>
+    </div>
+
+    {# Résultats de la recherche #}
+    {% if searchPerformed %}
+        <div class="alert alert-info">
+            <strong>{{ books|length }}</strong> livre(s) trouvé(s) 
+            {% if bookSearch.ref is not null and bookSearch.ref is not empty %}
+                avec la référence contenant "{{ bookSearch.ref }}"
+            {% endif %}
+        </div>
+    {% endif %}
+
+    {# Tableau des livres #}
+    {% if books|length > 0 %}
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Référence</th>
+                    <th>Titre</th>
+                    <th>Catégorie</th>
+                    <th>Publié</th>
+                    <th>Date Publication</th>
+                    <th>Auteur</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for book in books %}
+                <tr>
+                    <td>{{ book.ref }}</td>
+                    <td>{{ book.title }}</td>
+                    <td><span class="badge bg-secondary">{{ book.category }}</span></td>
+                    <td>
+                        {% if book.published %}
+                            <span class="badge bg-success">Oui</span>
+                        {% else %}
+                            <span class="badge bg-danger">Non</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if book.publicationDate %}
+                            {{ book.publicationDate|date('d/m/Y H:i') }}
+                        {% else %}
+                            <span class="text-muted">Non définie</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ book.author.username }}</td>
+                    <td>
+                        <div class="btn-group" role="group">
+                            <a href="{{ path('edit_book', {'id': book.id}) }}" class="btn btn-warning btn-sm">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                            <a href="{{ path('delete_book', {'id': book.id}) }}" 
+                               class="btn btn-danger btn-sm"
+                               onclick="return confirm('Êtes-vous sûr de vouloir supprimer le livre \"{{ book.title }}\" ?')">
+                                <i class="fas fa-trash"></i> Delete
+                            </a>
+                            <a href="{{ path('book_details', {'id': book.id}) }}" class="btn btn-info btn-sm">
+                                <i class="fas fa-eye"></i> Show
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {# Affichage des statistiques #}
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card text-white bg-primary">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">Total Livres</h5>
+                        <p class="card-text display-6">{{ totalCount }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-success">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">Publiés</h5>
+                        <p class="card-text display-6">{{ publishedCount }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-warning">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">Non Publiés</h5>
+                        <p class="card-text display-6">{{ unpublishedCount }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="alert alert-warning">
+            <h4 class="alert-heading">
+                {% if searchPerformed %}
+                    Aucun résultat trouvé
+                {% else %}
+                    Aucun livre trouvé
+                {% endif %}
+            </h4>
+            <p class="mb-0">
+                {% if searchPerformed %}
+                    Aucun livre ne correspond à vos critères de recherche.
+                {% else %}
+                    La base de données ne contient aucun livre pour le moment.
+                {% endif %}
+            </p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

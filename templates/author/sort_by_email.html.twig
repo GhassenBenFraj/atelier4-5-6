@@ -1,0 +1,64 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Auteurs triés par Email{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <h1 class="mb-4">Liste des Auteurs triés par Email</h1>
+
+    <div class="mb-3">
+        <a href="{{ path('get_authors') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Retour à la liste normale
+        </a>
+    </div>
+
+    {% if authors|length > 0 %}
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Nombre de livres</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for author in authors %}
+                <tr>
+                    <td>{{ author.id }}</td>
+                    <td>{{ author.username }}</td>
+                    <td>
+                        <strong>{{ author.email }}</strong>
+                    </td>
+                    <td>
+                        {% if author.nbBooks == 0 %}
+                            <span class="badge bg-danger">{{ author.nbBooks }}</span>
+                        {% else %}
+                            <span class="badge bg-success">{{ author.nbBooks }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="btn-group" role="group">
+                            <a href="{{ path('edit_author', {'id': author.id}) }}" class="btn btn-warning btn-sm">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                            <a href="{{ path('delete_author', {'id': author.id}) }}" 
+                               class="btn btn-danger btn-sm"
+                               onclick="return confirm('Êtes-vous sûr de vouloir supprimer cet auteur ?')">
+                                <i class="fas fa-trash"></i> Delete
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="alert alert-warning">
+            <h4 class="alert-heading">Aucun auteur trouvé</h4>
+            <p class="mb-0">Aucun auteur n'a été trouvé dans la base de données.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

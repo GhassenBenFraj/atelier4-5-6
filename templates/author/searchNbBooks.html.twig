@@ -1,0 +1,91 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Recherche d'Auteurs par Nombre de Livres{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <h1 class="mb-4">Recherche d'Auteurs par Nombre de Livres</h1>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="card-title mb-0">Critères de recherche</h5>
+        </div>
+        <div class="card-body">
+            {{ form_start(form, {'attr': {'novalidate': 'novalidate'}, 'method': 'POST', 'action': path('search_by_nb_books')}) }}
+
+                <div class="row">
+                    <div class="col-md-5">
+                        <div class="mb-3">
+                            {{ form_label(form.minBooks) }}
+                            {{ form_widget(form.minBooks) }}
+                            <div class="text-danger">
+                                {{ form_errors(form.minBooks) }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="mb-3">
+                            {{ form_label(form.maxBooks) }}
+                            {{ form_widget(form.maxBooks) }}
+                            <div class="text-danger">
+                                {{ form_errors(form.maxBooks) }}
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" >Rechercher</button>
+                </div>
+            {{ form_end(form) }}
+        </div>
+    </div>
+
+    {% if searchPerformed %}
+        {% if authors|length > 0 %}
+            <div class="alert alert-success">
+                <strong>{{ authors|length }}</strong> auteur(s) trouvé(s) avec un nombre de livres entre {{ minBooks }} et {{ maxBooks }}
+            </div>
+
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Email</th>
+                        <th>Nombre de livres</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for author in authors %}
+                    <tr>
+                        <td>{{ author.username }}</td>
+                        <td>{{ author.email }}</td>
+                        <td>
+                            {% if author.nbBooks == 0 %}
+                                <span class="badge bg-danger">{{ author.nbBooks }}</span>
+                            {% else %}
+                                <span class="badge bg-success">{{ author.nbBooks }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ path('edit_author', {'id': author.id}) }}" class="btn btn-warning btn-sm">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="alert alert-warning">
+                <h4 class="alert-heading">Aucun résultat</h4>
+                <p class="mb-0">Aucun auteur trouvé avec un nombre de livres entre {{ minBooks }} et {{ maxBooks }}.</p>
+            </div>
+        {% endif %}
+    {% endif %}
+
+    <div class="mt-3">
+        <a href="{{ path('get_authors') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Retour à la liste des auteurs
+        </a>
+    </div>
+</div>
+{% endblock %}

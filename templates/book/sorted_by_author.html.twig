@@ -1,0 +1,106 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Livres triés par Auteur{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <h1 class="mb-4">Liste des Livres triés par Auteur</h1>
+
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i> Les livres sont triés par nom d'auteur, puis par titre.
+    </div>
+
+    <div class="mb-3">
+        <a href="{{ path('get_books') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Retour à la liste normale
+        </a>
+    </div>
+
+    {% if books|length > 0 %}
+        {% set currentAuthor = null %}
+        
+        {% for book in books %}
+            {# Afficher un en-tête de groupe quand l'auteur change #}
+            {% if currentAuthor != book.author.username %}
+                {% set currentAuthor = book.author.username %}
+                <div class="card mt-4 mb-3">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">
+                            <i class="fas fa-user"></i> {{ book.author.username }}
+                            <small class="float-end">
+                                {{ books|filter(b => b.author.username == currentAuthor)|length }} livre(s)
+                            </small>
+                        </h4>
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="card mb-2">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-2">
+                            <strong>Référence:</strong><br>
+                            <span class="badge bg-dark">{{ book.ref }}</span>
+                        </div>
+                        <div class="col-md-3">
+                            <strong>Titre:</strong><br>
+                            {{ book.title }}
+                        </div>
+                        <div class="col-md-2">
+                            <strong>Catégorie:</strong><br>
+                            <span class="badge bg-secondary">{{ book.category }}</span>
+                        </div>
+                        <div class="col-md-2">
+                            <strong>Publié:</strong><br>
+                            {% if book.published %}
+                                <span class="badge bg-success">Oui</span>
+                            {% else %}
+                                <span class="badge bg-danger">Non</span>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-3">
+                            <strong>Actions:</strong><br>
+                            <div class="btn-group" role="group">
+                                <a href="{{ path('book_details', {'id': book.id}) }}" class="btn btn-info btn-sm">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{{ path('edit_book', {'id': book.id}) }}" class="btn btn-warning btn-sm">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{{ path('delete_book', {'id': book.id}) }}" 
+                                   class="btn btn-danger btn-sm"
+                                   onclick="return confirm('Êtes-vous sûr de vouloir supprimer le livre \"{{ book.title }}\" ?')">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% if book.publicationDate %}
+                        <div class="row mt-2">
+                            <div class="col-md-12">
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar"></i> 
+                                    Publié le: {{ book.publicationDate|date('d/m/Y') }}
+                                </small>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+
+        <div class="mt-3 text-center">
+            <div class="alert alert-success">
+                <strong>Total: {{ books|length }} livre(s)</strong> répartis sur 
+                <strong>{{ books|map(b => b.author.username)|length }} auteur(s)</strong>
+            </div>
+        </div>
+
+    {% else %}
+        <div class="alert alert-warning">
+            <h4 class="alert-heading">Aucun livre trouvé</h4>
+            <p class="mb-0">Aucun livre n'a été trouvé dans la base de données.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

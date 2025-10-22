@@ -1,0 +1,88 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Livres Publiés{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <h1 class="mb-4">Liste des Livres Publiés</h1>
+
+
+
+    {# Boutons d'action #}
+    <div class="mb-3">
+        <a href="{{ path('insert_book') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Ajouter un livre
+        </a>
+        
+        {# Lien pour retourner à la liste complète #}
+        <a href="{{ path('get_books') }}" class="btn btn-secondary">
+            <i class="fas fa-list"></i> Voir tous les livres
+        </a>
+    </div>
+
+    {% if books|length > 0 %}
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Référence</th>
+                    <th>Titre</th>
+                    <th>Catégorie</th>
+                    <th>Date Publication</th>
+                    <th>Auteur</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for book in books %}
+                <tr>
+                    <td>{{ book.ref }}</td>
+                    <td>{{ book.title }}</td>
+                    <td>
+                        <span class="badge bg-secondary">{{ book.category }}</span>
+                    </td>
+                    <td>
+                        {% if book.publicationDate %}
+                            {{ book.publicationDate|date('d/m/Y H:i') }}
+                        {% else %}
+                            <span class="text-muted">Non définie</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ book.author.username }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {# Affichage des statistiques #}
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card text-white bg-primary">
+                    <div class="card-body">
+                        <h5 class="card-title">Total Livres</h5>
+                        <p class="card-text display-6">{{ totalCount }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-success">
+                    <div class="card-body">
+                        <h5 class="card-title">Publiés</h5>
+                        <p class="card-text display-6">{{ publishedCount }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-warning">
+                    <div class="card-body">
+                        <h5 class="card-title">Non Publiés</h5>
+                        <p class="card-text display-6">{{ unpublishedCount }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            <h4 class="alert-heading">No Books found</h4>
+            <p class="mb-0">Aucun livre publié n'a été trouvé dans la base de données.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
